@@ -1,0 +1,23 @@
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large data & Hugging Face caches (never commit downloaded datasets)
+data/raw/
+data/processed/
+.cache/
+*.parquet
+*.arrow
+
+# Keep small inspection samples & directory placeholders
+!data/samples/
+!data/samples/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Pytest / tooling
+.pytest_cache/
+.ipynb_checkpoints/

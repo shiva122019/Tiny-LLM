@@ -1,0 +1,70 @@
+project:
+  name: "Neutron Star"
+  phase: "Week 1 - Dataset Inspection and Preprocessing"
+  random_seed: 42
+  student_constraints:
+    max_parameters: 500000000
+    max_storage_mb: 600
+    max_inference_ram_gib: 1.75
+    inference_mode: "cpu_only_offline"
+    rag_allowed: false
+
+datasets:
+  fictionalqa:
+    repo_id: "jwkirchenbauer/fictionalqa"
+    expected_revision: "131cb74fdc3e601b5e896ed768ad9852ea35a8f9"
+    configs:
+      - "seeds"
+      - "fictsheets"
+      - "fictions"
+      - "fict_qa"
+      - "blind_answer_attempts"
+      - "informed_answer_attempts"
+      - "gend_mcq_w_grades_03-01-26"
+      - "joined_qa"
+    canonical_configs:
+      - "seeds"
+      - "fictsheets"
+      - "fictions"
+      - "fict_qa"
+    split: "train"
+    streaming: true
+
+  repliqa:
+    repo_id: "ServiceNow/repliqa"
+    expected_revision: "bc880adc948fd3a70d5f8b2b3a1d1ee90d820dbd"
+    config: "default"
+    splits:
+      - "repliqa_0"
+      - "repliqa_1"
+      - "repliqa_2"
+      - "repliqa_3"
+      - "repliqa_4"
+    streaming: true
+
+  genesis:
+    status: "UNRELEASED"
+    note: "Dataset C (Genesis Knowledge Corpus) is not yet released. Do not download or substitute."
+
+preprocessing:
+  unicode_normalization: "NFC"
+  strip_nul_and_control_chars: true
+  normalize_line_endings: true
+  trim_trailing_line_whitespace: true
+  collapse_excessive_blank_lines: true
+  max_consecutive_newlines: 2
+  preserve_raw_fields: true
+  sample_size_per_group: 10
+  parquet_batch_size: 2000
+
+tokenization:
+  student_checkpoint: null
+  status: "pending_student_checkpoint"
+  note: "Exact token counts will be computed once an approved student model tokenizer is selected."
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  samples_dir: "data/samples"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"

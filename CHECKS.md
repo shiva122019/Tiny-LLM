@@ -91,9 +91,17 @@ Confirm that **no** training, SFT/CPT, distillation, synthetic QA generation, or
 
 ---
 
-## 5. Stage A Gate Verification (Model Selection & Hardware Check)
+## 5. Stage A & Stage B Verification (Model Selection & CUDA Training Environment)
 
-Verify that Stage A reports and resource log exist and that **no** model weights were downloaded into the workspace:
-- [reports/model_selection.md](reports/model_selection.md) — compares all 6 candidate checkpoints (`SmolLM2-135M`, `SmolLM2-135M-Instruct`, `SmolLM2-360M`, `SmolLM2-360M-Instruct`, `Qwen2.5-0.5B`, `Qwen2.5-0.5B-Instruct`) with exact revision SHAs, base + LoRA parameter counts, and mentor approval items.
-- [reports/hardware_report.md](reports/hardware_report.md) — records live GPU VRAM (`5920 MiB` free / `6141 MiB` total), CUDA driver `13.2`, and flags low available host RAM (`1.43 GiB`).
-- [logs/resource_usage.csv](logs/resource_usage.csv) — confirms `0` student tokens and `0` teacher tokens consumed.
+Verify that Stage A/B reports and isolated `.train-venv` exist and pass hardware checks without downloading model weights:
+
+```powershell
+.\.train-venv\Scripts\python.exe -m src.check_train_env
+```
+
+Expected checks:
+- `cuda_available: true`, `bf16_supported: true`, `cuda_matmul_test_passed: true` on `NVIDIA GeForce RTX 4050 Laptop GPU`.
+- [reports/model_selection.md](reports/model_selection.md) — compares all 6 candidate checkpoints with exact revision SHAs and base + LoRA parameter counts.
+- [reports/hardware_report.md](reports/hardware_report.md) — records live GPU VRAM, CUDA/BF16 verification, and system RAM warning.
+- [requirements-train.txt](requirements-train.txt) — pins CUDA training stack (`torch==2.14.1+cu126`, `transformers==5.27.1`, `trl==1.20.0`, `peft==0.22.0`, `accelerate==1.16.0`, `safetensors==0.8.0`).
+- [logs/resource_usage.csv](logs/resource_usage.csv) — confirms `0` student tokens and `0` teacher tokens consumed so far.

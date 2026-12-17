@@ -1,44 +1,34 @@
-# Neutron Star — Stage A: Hardware & Environment Readiness Report
+# Neutron Star — Stage A & B: Hardware & Training Environment Report
 
-**Measured (UTC):** `2026-12-17` (Stage A live check)  
+**Updated (UTC):** `2026-12-17` (Stage B `.train-venv` verified)  
 **Host OS:** Windows 11 (`AMD64`)  
-**Existing CPU Data Environment:** `.venv` (`Python 3.12.10` — kept untouched for Week 1 preprocessing)  
-**Training Environment (`.train-venv`):** Not yet created (blocked pending organizer checkpoint approval)
+**CPU Data Environment (`.venv`):** `Python 3.12.10` (kept isolated and unmodified)  
+**CUDA Training Environment (`.train-venv`):** Created and verified (`torch==2.14.1+cu126`, `transformers==5.27.1`, `datasets==5.2.0`, `accelerate==1.16.0`, `trl==1.20.0`, `peft==0.22.0`, `safetensors==0.8.0`)
 
 ---
 
-## 1. Live Hardware Measurements
+## 1. Live Hardware & CUDA Verification (Stage B)
 
 | Component | Measured Value | Notes & Operational Impact |
 | :--- | :--- | :--- |
-| **GPU** | `NVIDIA GeForce RTX 4050 Laptop GPU` | `nvidia-smi` driver `595.71`, CUDA Driver `13.2` |
-| **GPU VRAM Total / Free / Used** | `6141 MiB` total / `5920 MiB` free / `0 MiB` used | ~221 MiB used by Windows desktop compositor; `~5.78 GiB` available for PyTorch CUDA |
-| **GPU Temperature (Idle)** | `64 °C` | Monitor thermals during multi-minute training runs |
-| **CPU** | `12` logical cores | Sufficient for tokenization, data loading, and future CPU-only inference |
-| **System RAM Total / Available** | `15.61 GiB` total / **`1.43 GiB` free (`90%` load)** | **WARNING — CRITICAL BOTTLENECK** (see Section 2) |
-| **Disk (`C:\`)** | `200.48 GiB` free / `475.37 GiB` total | Ample space for `.train-venv`, PyTorch CUDA wheels, and HF cache |
+| **GPU** | `NVIDIA GeForce RTX 4050 Laptop GPU` | `torch.cuda.is_available() == True`, `device_count == 1` |
+| **GPU VRAM Total / Free** | `6140.5 MiB` total / `5080.0 MiB` free | `~4.96 GiB` free at PyTorch check (Windows reserves ~1.0 GiB dynamically) |
+| **BF16 Support** | `True` (`torch.cuda.is_bf16_supported()`) | Verified with `64x64` `torch.bfloat16` CUDA matmul test; no FP16 fallback needed |
+| **CPU** | `12` logical cores | Sufficient for tokenization and future CPU-only offline evaluation |
+| **System RAM Total / Available** | `15.61 GiB` total / **`1.92 GiB` free (`87.7%` load)** | Below `3.0 GiB` recommended safety margin (`ram_sufficient_for_model_load: false`) |
+| **Disk (`C:\`)** | `200.48 GiB` free (Stage A) | Ample space for `.train-venv` and HF model cache |
 
 ---
 
-## 2. Critical Memory Warning & Pre-Stage-B Action Required
+## 2. Training Stack & Precision Decisions
 
-> [!WARNING]
-> **Low Free System RAM (`1.43 GiB` available / `90%` load):**
-> Although the GPU has `5,920 MiB` of free VRAM, loading PyTorch + Transformers + safetensors weights on Windows first allocates CPU host RAM (~1.0–2.0 GiB transiently even for a 360M model) before moving tensors to CUDA. Running Stage B/C/E at `1.43 GiB` free RAM risks heavy Windows pagefile thrashing or process termination (`MemoryError`).
->
-> **Action required before Stage B:** Close memory-heavy background applications (browser tabs, extra IDEs, Electron apps) so that at least **`4.0+ GiB`** of physical RAM is free before installing PyTorch or loading any checkpoint.
+- **Separate Virtual Environment:** Created `.train-venv` (pinned in [requirements-train.txt](file:///c:/Users/shiva/projects/TINY%20LLM/requirements-train.txt)) so `.venv` remains clean and CPU-only for data processing.
+- **Ordinary LoRA without QLoRA/bitsandbytes:** Confirmed `torch.bfloat16` is natively supported (`bf16_supported: True`). Since `HuggingFaceTB/SmolLM2-360M-Instruct` in `BF16` is `~0.67 GiB` (`690.15 MiB`) against `5,080 MiB` free VRAM, standard LoRA (`peft` + `trl.SFTTrainer`) is used without `bitsandbytes`.
+- **Reusable Health Check:** Run `.\.train-venv\Scripts\python.exe -m src.check_train_env` anytime to re-check CUDA, VRAM, BF16, and free host RAM before loading weights.
 
 ---
 
-## 3. Planned Training Stack (For Stage B After Approval)
+## 3. Remaining Blocker Before Model Loading (`Test GPU model loading`)
 
-To avoid breaking the existing CPU-only `.venv` data pipeline, Stage B will create a separate isolated virtual environment `.train-venv`:
-
-- **Precision strategy (RTX 4050 Ada Lovelace, Compute Capability 8.9):**
-  - Check `torch.cuda.is_available()` and `torch.cuda.is_bf16_supported()` dynamically in Stage B.
-  - Ada Lovelace (`RTX 4050`) natively supports `BF16` in hardware, which avoids FP16 gradient scaling instability; fall back to `FP16` only if `is_bf16_supported()` returns `False`.
-- **Adapter strategy:**
-  - Use **standard LoRA** (`peft` + `trl.SFTTrainer`) in `BF16` base precision—**do not use QLoRA or `bitsandbytes`** unless a VRAM bottleneck is actually observed (`SmolLM2-360M-Instruct` in `BF16` is only `~0.67 GiB`).
-- **Planned pinned dependencies (`requirements-train.txt`, created in Stage B):**
-  - `torch` (CUDA build matching driver support, e.g. `cu124`/`cu126` stable wheel)
-  - `transformers`, `datasets`, `accelerate`, `trl`, `peft`, `safetensors`
+1. **Organizer / Mentor Checkpoint Approval:** Model weights have **not** been downloaded yet. Confirm approval for `HuggingFaceTB/SmolLM2-360M-Instruct` (`a10cc1512eabd3dde888204e902eca88bddb4951`) (or specify another approved repo + revision).
+2. **System RAM Caution (`1.92 GiB` free):** While `1.92 GiB` may barely load a `360M` BF16 checkpoint (~`0.67 GiB` weights + PyTorch/HF overhead), freeing background apps to reach **`3.0+ GiB` free RAM** before loading weights and running Stage C/E is strongly recommended to prevent Windows pagefile thrashing.

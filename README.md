@@ -34,10 +34,12 @@ Week 1 data engineering pipeline for **Project Neutron Star** (preparing three i
 │   ├── preprocessing.py          # Non-destructive normalization preserving raw_* & IDs
 │   ├── statistics.py             # Quantiles, counts, and length histograms
 │   ├── tokenization.py           # Reusable tokenizer interface (pending student checkpoint)
-│   └── run_week1_pipeline.py     # End-to-end streaming pipeline runner
+│   ├── run_week1_pipeline.py     # End-to-end streaming pipeline runner
+│   └── check_train_env.py        # Stage B CUDA, BF16, VRAM, and RAM verification script
 ├── tests/test_pipeline.py        # Unit tests for validation, preprocessing, and integrity
 ├── CHECKS.md                     # Independent verification commands and expected results
-└── requirements.txt              # Pinned CPU-only data processing dependencies
+├── requirements.txt              # Pinned CPU-only data processing dependencies (.venv)
+└── requirements-train.txt        # Pinned CUDA training dependencies (.train-venv)
 ```
 
 ## Quickstart (Windows PowerShell)

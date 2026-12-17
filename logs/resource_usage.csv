@@ -1,0 +1,2 @@
+timestamp_utc,stage,event_type,dataset_or_model,revision,student_tokens_processed,teacher_tokens_processed,batch_size,grad_accum,epochs,steps,train_loss,peak_vram_mib,avail_ram_gib,duration_sec,status,notes
+2026-12-17T13:10:00Z,Stage_A,hardware_and_model_metadata_check,candidate_models_metadata_only,multiple_shas,0,0,0,0,0,0,NA,0,1.43,10,completed_awaiting_approval,Inspected 6 HF candidate metadata/configs without downloading weights; recommended HuggingFaceTB/SmolLM2-360M-Instruct (a10cc1512eabd3dde888204e902eca88bddb4951); flagged low free system RAM (1.43 GiB)

@@ -1,16 +1,23 @@
 # Python virtual environments
 .venv/
+.train-venv/
 venv/
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Large data & Hugging Face caches (never commit downloaded datasets)
+# Large data, model checkpoints & Hugging Face caches
 data/raw/
 data/processed/
 .cache/
 *.parquet
 *.arrow
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+adapters/
+checkpoints/
 
 # Keep small inspection samples & directory placeholders
 !data/samples/

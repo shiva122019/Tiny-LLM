@@ -88,3 +88,12 @@ Expected assertions:
 Confirm that **no** training, SFT/CPT, distillation, synthetic QA generation, or large checkpoint downloads exist in the repository:
 - Check `requirements.txt` — only CPU data-processing libraries (`datasets`, `huggingface_hub`, `pandas`, `pyarrow`, `numpy`, `matplotlib`, `tqdm`, `PyYAML`, `pytest`); no `torch`, `transformers`, or `bitsandbytes`.
 - Check `reports/dataset_stats.json` — `datasets.repliqa.tokenization.unique_documents.status` and `datasets.fictionalqa.tokenization.fictions.status` are `"pending_student_checkpoint"`.
+
+---
+
+## 5. Stage A Gate Verification (Model Selection & Hardware Check)
+
+Verify that Stage A reports and resource log exist and that **no** model weights were downloaded into the workspace:
+- [reports/model_selection.md](reports/model_selection.md) — compares all 6 candidate checkpoints (`SmolLM2-135M`, `SmolLM2-135M-Instruct`, `SmolLM2-360M`, `SmolLM2-360M-Instruct`, `Qwen2.5-0.5B`, `Qwen2.5-0.5B-Instruct`) with exact revision SHAs, base + LoRA parameter counts, and mentor approval items.
+- [reports/hardware_report.md](reports/hardware_report.md) — records live GPU VRAM (`5920 MiB` free / `6141 MiB` total), CUDA driver `13.2`, and flags low available host RAM (`1.43 GiB`).
+- [logs/resource_usage.csv](logs/resource_usage.csv) — confirms `0` student tokens and `0` teacher tokens consumed.

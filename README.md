@@ -19,10 +19,14 @@ Week 1 data engineering pipeline for **Project Neutron Star** (preparing three i
 │   ├── raw/                      # Gitignored raw cache placeholder
 │   ├── processed/                # Canonical deduplicated/normalized Parquet tables (gitignored)
 │   └── samples/                  # 10-record JSONL samples per config/split
+├── logs/
+│   └── resource_usage.csv        # Token budget, VRAM, and experiment audit log
 ├── reports/
 │   ├── dataset_inventory.md      # Full schema, counts, samples, and representation analysis
 │   ├── dataset_stats.json        # Machine-readable provenance, validation, and statistics
 │   ├── data_quality_report.md    # Anomalies, unanswerables, duplicates, and env record
+│   ├── model_selection.md        # Stage A candidate comparison & organizer approval gate
+│   ├── hardware_report.md        # Stage A live GPU, RAM, disk, and training stack readiness
 │   └── figures/                  # Document character-length histograms
 ├── src/
 │   ├── data_loading.py           # HF streaming loader & provenance metadata fetcher
